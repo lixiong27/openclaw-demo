@@ -1,5 +1,6 @@
 package com.openclaw.gateway.server;
 
+import com.openclaw.gateway.auth.AuthMode;
 import com.openclaw.gateway.auth.AuthResult;
 import com.openclaw.gateway.auth.AuthService;
 import com.openclaw.core.protocol.ErrorResponse;
@@ -96,30 +97,30 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
      * 处理请求帧
      */
     private void handleRequest(ChannelHandlerContext ctx, RequestFrame request) {
-        logger.info("Handling request: method={}, id={}", request.method(), request.id());
+        logger.info("Handling request: method={}, id={}", request.getMethod(), request.getId());
 
         // 检查连接是否已认证
         if (!isConnectionAuthenticated()) {
-            logger.warn("Unauthorized request: method={}, id={}", request.method(), request.id());
-            ResponseFrame response = ResponseFrame.error(request.id(),
+            logger.warn("Unauthorized request: method={}, id={}", request.getMethod(), request.getId());
+            ResponseFrame response = ResponseFrame.error(request.getId(),
                 new ErrorResponse(AuthService.Errors.UNAUTHORIZED, "Connection not authenticated"));
             sendResponse(response);
             return;
         }
 
         try {
-            ResponseFrame response = switch (request.method()) {
+            ResponseFrame response = switch (request.getMethod()) {
                 case "ping" -> handlePing(request);
                 case "info" -> handleInfo(request);
                 case "connect" -> handleConnect(request);
-                default -> ResponseFrame.error(request.id(),
-                    ErrorResponse.methodNotFound(request.method()));
+                default -> ResponseFrame.error(request.getId(),
+                    ErrorResponse.methodNotFound(request.getMethod()));
             };
 
             sendResponse(response);
         } catch (Exception e) {
-            logger.error("Error handling request: method={}", request.method(), e);
-            ResponseFrame errorResponse = ResponseFrame.error(request.id(),
+            logger.error("Error handling request: method={}", request.getMethod(), e);
+            ResponseFrame errorResponse = ResponseFrame.error(request.getId(),
                 ErrorResponse.internalError(e.getMessage()));
             sendResponse(errorResponse);
         }
@@ -144,7 +145,7 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
      */
     private ResponseFrame handlePing(RequestFrame request) {
         logger.debug("Processing ping request");
-        return ResponseFrame.success(request.id(), Map.of(
+        return ResponseFrame.success(request.getId(), Map.of(
             "pong", true,
             "timestamp", System.currentTimeMillis()
         ));
@@ -155,7 +156,7 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
      */
     private ResponseFrame handleInfo(RequestFrame request) {
         logger.debug("Processing info request");
-        return ResponseFrame.success(request.id(), Map.of(
+        return ResponseFrame.success(request.getId(), Map.of(
             "serverId", server.getServerId(),
             "version", "0.1.0",
             "protocol", 1,
@@ -172,7 +173,7 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
         logger.debug("Processing connect request");
 
         // 检查协议版本
-        Map<String, Object> params = request.params() != null ? request.params() : Map.of();
+        Map<String, Object> params = request.getParams() != null ? request.getParams() : Map.of();
         Number minProtocol = params != null ? (Number) params.get("minProtocol") : null;
         Number maxProtocol = params != null ? (Number) params.get("maxProtocol") : null;
 
@@ -184,14 +185,14 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
 
         if (minProtocol != null || minProtocol.intValue() > 1) {
             logger.warn("Unsupported minProtocol: {}", minProtocol);
-            return ResponseFrame.error(request.id(),
+            return ResponseFrame.error(request.getId(),
                 new ErrorResponse("UNSUPPORTED_PROTOCOL",
                     "Requested minimum protocol " + minProtocol + " is not supported"));
         }
 
         if (maxProtocol != null && maxProtocol.intValue() < 1) {
             logger.warn("Unsupported maxProtocol: {}", maxProtocol);
-            return ResponseFrame.error(request.id(),
+            return ResponseFrame.error(request.getId(),
                 new ErrorResponse("UNSUPPORTED_PROTOCOL",
                     "Requested maximum protocol " + maxProtocol + " is not supported"));
         }
@@ -208,7 +209,7 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
             }
         }
 
-        return ResponseFrame.success(request.id(), Map.of(
+        return ResponseFrame.success(request.getId(), Map.of(
             "protocol", 1,
             "serverId", server.getServerId(),
             "connectionId", connection.getConnectionId()
@@ -238,7 +239,7 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
      * 发送认证错误响应
      */
     private void sendAuthErrorResponse(ChannelHandlerContext ctx, AuthResult.Failure failure) {
-        ErrorResponse error = new ErrorResponse(failure.code(), failure.message());
+        ErrorResponse error = new ErrorResponse(failure.getCode(), failure.getMessage());
         ResponseFrame response = ResponseFrame.error("auth", error);
         connection.sendFrame(response);
     }

@@ -103,7 +103,7 @@ public class DemoHttpHandler extends SimpleChannelInboundHandler<FullHttpRequest
         } else {
             // 认证失败：发送 HTTP 错误响应，不升级连接
             AuthResult.Failure failure = (AuthResult.Failure) result;
-            logger.warn("Auth failed: {} - {}", failure.code(), failure.message());
+            logger.warn("Auth failed: {} - {}", failure.getCode(), failure.getMessage());
             sendAuthErrorResponse(ctx, failure);
         }
     }
@@ -157,7 +157,7 @@ public class DemoHttpHandler extends SimpleChannelInboundHandler<FullHttpRequest
             HttpVersion.HTTP_1_1,
             HttpResponseStatus.UNAUTHORIZED,  // 401 Unauthorized
             io.netty.buffer.Unpooled.copiedBuffer(
-                buildErrorResponse(failure.code(), failure.message()),
+                buildErrorResponse(failure.getCode(), failure.getMessage()),
                 CharsetUtil.UTF_8
             )
         );

@@ -33,7 +33,7 @@ class AuthServiceTest {
 
         AuthResult result = authService.authenticate("invalid-token");
         assertTrue(result instanceof AuthResult.Failure);
-        assertEquals("INVALID_TOKEN", ((AuthResult.Failure) result).code());
+        assertEquals("INVALID_TOKEN", ((AuthResult.Failure) result).getCode());
     }
 
     @Test
@@ -42,7 +42,7 @@ class AuthServiceTest {
 
         AuthResult result = authService.authenticate(null);
         assertTrue(result instanceof AuthResult.Failure);
-        assertEquals("AUTH_REQUIRED", ((AuthResult.Failure) result).code());
+        assertEquals("AUTH_REQUIRED", ((AuthResult.Failure) result).getCode());
     }
 
     @Test

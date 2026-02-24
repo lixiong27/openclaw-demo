@@ -23,7 +23,7 @@ import java.util.Objects;
  * }
  * </pre>
  *
- * JSON 格式示例（失败）：
+ * JSON 格式示例（错误）：
  * <pre>
  * {
  *   "type": "res",
@@ -40,25 +40,55 @@ import java.util.Objects;
  * @see ErrorResponse
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record ResponseFrame(
-    String type,       // 固定值 "res"
-    String id,         // 对应请求的 ID
-    Object result,     // 成功结果（成功时）
-    ErrorResponse error // 错误信息（失败时）
-) implements Frame {
+public class ResponseFrame implements Frame {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final String TYPE = "res";
 
-    public ResponseFrame {
-        Objects.requireNonNull(type, "type cannot be null");
-        Objects.requireNonNull(id, "id cannot be null");
+    private final String type;
+    private final String id;
+    private final Object result;
+    private final ErrorResponse error;
+
+    public ResponseFrame(String type, String id, Object result, ErrorResponse error) {
+        this.type = Objects.requireNonNull(type, "type cannot be null");
+        this.id = Objects.requireNonNull(id, "id cannot be null");
+        this.result = result;
+        this.error = error;
+
         if (!TYPE.equals(type)) {
             throw new IllegalArgumentException("ResponseFrame type must be '" + TYPE + "'");
         }
         // result 和 error 不能同时为 null 或同时非 null
         if ((result == null) == (error == null)) {
             throw new IllegalArgumentException("Either result or error must be set, but not both");
+        }
+    }
+
+    // Getter methods
+    @Override
+    public String getType() {
+        return type;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public Object getResult() {
+        return result;
+    }
+
+    public ErrorResponse getError() {
+        return error;
+    }
+
+    @Override
+    public String toJson() {
+        try {
+            return MAPPER.writeValueAsString(this);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Failed to serialize ResponseFrame", e);
         }
     }
 
@@ -74,20 +104,6 @@ public record ResponseFrame(
      */
     public static ResponseFrame error(String id, ErrorResponse error) {
         return new ResponseFrame(TYPE, id, null, error);
-    }
-
-    @Override
-    public String getType() {
-        return TYPE;
-    }
-
-    @Override
-    public String toJson() {
-        try {
-            return MAPPER.writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to serialize ResponseFrame", e);
-        }
     }
 
     /**

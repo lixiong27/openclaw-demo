@@ -3,29 +3,39 @@ package com.openclaw.gateway.auth;
 /**
  * 认证结果
  *
- * 使用 sealed interface 确保认证结果类型安全，
+ * 使用抽象类确保认证结果类型安全，
  * 只能是 Success 或 Failure，不能被第三方扩展。
  *
  * @see AuthService
  */
-public sealed interface AuthResult {
+public abstract class AuthResult {
 
     /**
      * 认证成功
      */
-    record Success() implements AuthResult {
+    public static final class Success extends AuthResult {
+        private Success() {}
     }
 
     /**
      * 认证失败
-     *
-     * @param code 错误码
-     * @param message 错误描述
      */
-    record Failure(
-        String code,
-        String message
-    ) implements AuthResult {
+    public static final class Failure extends AuthResult {
+        private final String code;
+        private final String message;
+
+        public Failure(String code, String message) {
+            this.code = code;
+            this.message = message;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        public String getMessage() {
+            return message;
+        }
     }
 
     /**
@@ -35,7 +45,7 @@ public sealed interface AuthResult {
      * @param message 错误描述
      * @return Failure 实例
      */
-    static AuthResult failure(String code, String message) {
+    public static AuthResult failure(String code, String message) {
         return new Failure(code, message);
     }
 
@@ -44,7 +54,7 @@ public sealed interface AuthResult {
      *
      * @return Success 实例
      */
-    static AuthResult success() {
+    public static AuthResult success() {
         return new Success();
     }
 }
