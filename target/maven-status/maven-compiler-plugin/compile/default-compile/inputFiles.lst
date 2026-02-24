@@ -1,0 +1,15 @@
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\core\protocol\ErrorResponse.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\core\protocol\EventFrame.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\core\protocol\Frame.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\core\protocol\RequestFrame.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\core\protocol\ResponseFrame.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\demo\WebSocketClientDemo.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\auth\AuthMode.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\auth\AuthResult.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\auth\AuthService.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\server\DemoHttpHandler.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\server\FrameCodec.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\server\FrameHandler.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\server\WebSocketConnection.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\gateway\server\WebSocketServer.java
+D:\Users\qixiong.li\IdeaProjects\openclaw-learning\src\main\java\com\openclaw\Main.java
