@@ -29,23 +29,39 @@ import java.util.Objects;
  * @see ResponseFrame
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record RequestFrame(
-    String type,                 // 固定值 "req"
-    String id,                   // 请求唯一标识，用于匹配响应
-    String method,               // 方法名（如 "connect", "ping", "info"）
-    Map<String, Object> params    // 方法参数
-) implements Frame {
+public class RequestFrame implements Frame {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final String TYPE = "req";
 
-    public RequestFrame {
-        Objects.requireNonNull(type, "type cannot be null");
-        Objects.requireNonNull(id, "id cannot be null");
-        Objects.requireNonNull(method, "method cannot be null");
+    private final String type;
+    private final String id;
+    private final String method;
+    private final Map<String, Object> params;
+
+    public RequestFrame(String type, String id, String method, Map<String, Object> params) {
+        this.type = Objects.requireNonNull(type, "type cannot be null");
+        this.id = Objects.requireNonNull(id, "id cannot be null");
+        this.method = Objects.requireNonNull(method, "method cannot be null");
+        this.params = params;
+
         if (!TYPE.equals(type)) {
             throw new IllegalArgumentException("RequestFrame type must be '" + TYPE + "'");
         }
+    }
+
+    // Getter methods
+
+    public String getId() {
+        return id;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public Map<String, Object> getParams() {
+        return params;
     }
 
     /**

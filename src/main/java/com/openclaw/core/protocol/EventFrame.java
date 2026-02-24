@@ -18,33 +18,55 @@ import java.util.Objects;
  *   "type": "evt",
  *   "event": "connected",
  *   "data": {
- *     "serverTime": 1705804800000,
- *     "connectionId": "abc123"
+ *     "serverTime": 1705804800000
  *   }
  * }
  * </pre>
  *
  * @see Frame
  * @see RequestFrame
+ * @see ResponseFrame
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record EventFrame(
-    String type,                   // 固定值 "evt"
-    String event,                  // 事件类型（如 "connected", "disconnected", "heartbeat"）
-    Map<String, Object> data       // 事件数据
-) implements Frame {
+public class EventFrame implements Frame {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final String TYPE = "evt";
 
-    public EventFrame {
-        Objects.requireNonNull(type, "type cannot be null");
-        Objects.requireNonNull(event, "event cannot be null");
+    private final String type;
+    private final String event;
+    private final Map<String, Object> data;
+
+    public EventFrame(String type, String event, Map<String, Object> data) {
+        this.type = Objects.requireNonNull(type, "type cannot be null");
+        this.event = Objects.requireNonNull(event, "event cannot be null");
+        this.data = data != null ? data : Map.of();
+
         if (!TYPE.equals(type)) {
             throw new IllegalArgumentException("EventFrame type must be '" + TYPE + "'");
         }
-        if (data == null) {
-            data = Map.of();
+    }
+
+    // Getter methods
+    @Override
+    public String getType() {
+        return type;
+    }
+
+    public String getEvent() {
+        return event;
+    }
+
+    public Map<String, Object> getData() {
+        return data;
+    }
+
+    @Override
+    public String toJson() {
+        try {
+            return MAPPER.writeValueAsString(this);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Failed to serialize EventFrame", e);
         }
     }
 
@@ -60,20 +82,6 @@ public record EventFrame(
      */
     public static EventFrame create(String event, Map<String, Object> data) {
         return new EventFrame(TYPE, event, data);
-    }
-
-    @Override
-    public String getType() {
-        return TYPE;
-    }
-
-    @Override
-    public String toJson() {
-        try {
-            return MAPPER.writeValueAsString(this);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to serialize EventFrame", e);
-        }
     }
 
     /**

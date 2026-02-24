@@ -137,20 +137,20 @@ public class WebSocketClientDemo {
 
             // 注册响应监听器
             demo.onFrame(ResponseFrame.class, frame -> {
-                System.out.println("\n[响应] id=" + frame.id());
+                System.out.println("\n[响应] id=" + frame.getId());
                 if (frame.isSuccess()) {
-                    System.out.println("  结果: " + prettyPrint(frame.result()));
+                    System.out.println("  结果: " + prettyPrint(frame.getResult()));
                 } else {
-                    System.out.println("  错误: " + frame.error().code() + " - " + frame.error().message());
+                    System.out.println("  错误: " + frame.getError().getCode() + " - " + frame.getError().getMessage());
                 }
                 System.out.print("\n> ");
             });
 
             // 注册事件监听器
             demo.onFrame(EventFrame.class, frame -> {
-                System.out.println("\n[事件] " + frame.event());
-                if (frame.data() != null && !frame.data().isEmpty()) {
-                    System.out.println("  数据: " + prettyPrint(frame.data()));
+                System.out.println("\n[事件] " + frame.getEvent());
+                if (frame.getData() != null && !frame.getData().isEmpty()) {
+                    System.out.println("  数据: " + prettyPrint(frame.getData()));
                 }
                 System.out.print("\n> ");
             });
