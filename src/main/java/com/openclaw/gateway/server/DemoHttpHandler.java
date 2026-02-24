@@ -342,6 +342,7 @@ public class DemoHttpHandler extends SimpleChannelInboundHandler<FullHttpRequest
                     <div class="control-row">
                         <button id="connectBtn" onclick="connect()">连接</button>
                         <button class="disconnect" id="disconnectBtn" onclick="disconnect()" disabled>断开连接</button>
+                        <button id="sendBtn" onclick="sendRequest()" disabled>发送</button>
                         <button onclick="clearOutput()">清空输出</button>
                     </div>
                 </div>
@@ -546,6 +547,7 @@ public class DemoHttpHandler extends SimpleChannelInboundHandler<FullHttpRequest
                     const statusText = document.getElementById('statusText');
                     const connectBtn = document.getElementById('connectBtn');
                     const disconnectBtn = document.getElementById('disconnectBtn');
+                    const sendBtn = document.getElementById('sendBtn');
                     const authInfo = document.getElementById('authInfo');
 
                     if (connected) {
@@ -553,12 +555,14 @@ public class DemoHttpHandler extends SimpleChannelInboundHandler<FullHttpRequest
                         statusText.textContent = '已连接';
                         connectBtn.disabled = true;
                         disconnectBtn.disabled = false;
+                        sendBtn.disabled = false;
                         authInfo.textContent = '✓ 已认证';
                     } else {
                         indicator.className = 'status-indicator';
                         statusText.textContent = '未连接';
                         connectBtn.disabled = false;
                         disconnectBtn.disabled = true;
+                        sendBtn.disabled = true;
                         authInfo.textContent = '';
                     }
                 }
