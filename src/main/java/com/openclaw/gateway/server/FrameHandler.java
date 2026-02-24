@@ -87,14 +87,8 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
         logger.debug("Received frame: {} - {}", frame.getClass().getSimpleName(), frame.getType());
 
         if (frame instanceof RequestFrame request) {
-            // 处理请求帧，需要进行认证检查
-            AuthResult result = authService.authenticate(null); // token 模式下需要提供 token
-
-            if (result instanceof AuthResult.Success) {
-                handleRequest(ctx, request);
-            } else {
-                sendAuthErrorResponse(ctx, (AuthResult.Failure) result);
-            }
+            // 处理请求帧
+            handleRequest(ctx, request);
         }
     }
 
@@ -103,6 +97,15 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
      */
     private void handleRequest(ChannelHandlerContext ctx, RequestFrame request) {
         logger.info("Handling request: method={}, id={}", request.method(), request.id());
+
+        // 检查连接是否已认证
+        if (!isConnectionAuthenticated()) {
+            logger.warn("Unauthorized request: method={}, id={}", request.method(), request.id());
+            ResponseFrame response = ResponseFrame.error(request.id(),
+                new ErrorResponse(AuthService.Errors.UNAUTHORIZED, "Connection not authenticated"));
+            sendResponse(response);
+            return;
+        }
 
         try {
             ResponseFrame response = switch (request.method()) {
@@ -120,6 +123,20 @@ public class FrameHandler extends SimpleChannelInboundHandler<Frame> {
                 ErrorResponse.internalError(e.getMessage()));
             sendResponse(errorResponse);
         }
+    }
+
+    /**
+     * 检查连接是否已认证
+     */
+    private boolean isConnectionAuthenticated() {
+        // 如果是 none 模式，总是认为已认证
+        if (authService.getAuthMode() == AuthMode.NONE) {
+            return true;
+        }
+
+        // 如果是 token 模式，检查连接是否在 HTTP 握手阶段通过了认证
+        return connection.getMetadata("authenticated") != null
+            && Boolean.TRUE.equals(connection.getMetadata("authenticated"));
     }
 
     /**

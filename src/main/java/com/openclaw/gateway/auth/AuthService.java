@@ -111,7 +111,7 @@ public class AuthService {
      * @param b 待比较的字符串 b
      * @return true 如果相等
      */
-    private boolean constantTimeEquals(String a, String b) {
+    public boolean constantTimeEquals(String a, String b) {
         if (a == null || b == null) {
             return a == b;
         }
