@@ -30,3 +30,4 @@ bin/
 
 openclaw-main/
 logs/
+target/
